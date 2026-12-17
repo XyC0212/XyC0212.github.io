@@ -144,6 +144,7 @@ pagination:
         <p>
           <a class="play-game" href="{{ post.game_url | relative_url }}">Play Xiyouji <span lang="zh">西游小筑</span></a>
           <a href="{{ post.url | relative_url }}">View character designs</a>
+          {% if post.scenes %} · <a href="{{ post.url | relative_url }}#stories">Story gallery</a>{% endif %}
         </p>
       {% endif %}
       <p class="post-meta">

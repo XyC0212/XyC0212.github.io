@@ -1,0 +1,887 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>西游小筑 · 七人山居</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f9f2df;
+      color: #392718;
+      font:
+        16px system-ui,
+        "Microsoft YaHei",
+        sans-serif;
+    }
+    header,
+    footer,
+    .line {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    header,
+    footer {
+      padding: 12px 3vw;
+    }
+    h1,
+    h2 {
+      font-family: STKaiti, KaiTi, serif;
+      margin: 0;
+    }
+    h1 {
+      font-size: clamp(23px, 3vw, 34px);
+      letter-spacing: 0.1em;
+    }
+    button {
+      cursor: pointer;
+      color: inherit;
+      font: inherit;
+      border: 1px solid #c9ad7b;
+      background: #fffbef;
+      border-radius: 22px;
+      padding: 7px 15px;
+    }
+    button:hover,
+    button:focus-visible {
+      outline: 2px solid #c36a31;
+      outline-offset: 1px;
+    }
+    .primary {
+      background: #903d24;
+      border-color: #903d24;
+      color: white;
+    }
+    #time {
+      margin-right: auto;
+      color: #80542c;
+      font-variant-numeric: tabular-nums;
+    }
+    main {
+      position: relative;
+      width: min(100%, calc((100dvh - 137px) * 1.7778));
+      margin: auto;
+      aspect-ratio: 16/9;
+      isolation: isolate;
+      container-type: inline-size;
+      overflow: hidden;
+      border-radius: 16px;
+      background: #ecd89c;
+    }
+    #land,
+    #shade {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #shade {
+      background: linear-gradient(#0b184e, #322856);
+      opacity: 0;
+    }
+    .actor {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      border: none;
+      background: none;
+      padding: 0;
+      border-radius: 40%;
+      height: 19%;
+      width: auto;
+      aspect-ratio: var(--ratio);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .actor:before {
+      content: "";
+      position: absolute;
+      bottom: -2%;
+      left: 5%;
+      width: 90%;
+      height: 9%;
+      background: #69350955;
+      border-radius: 100%;
+      filter: blur(2px);
+    }
+    .sprite {
+      display: block;
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-origin: bottom;
+      filter: drop-shadow(0 2px 1px #65300840);
+    }
+    .sprite img {
+      position: absolute;
+      top: 0;
+      height: 100%;
+      left: var(--left);
+      clip-path: var(--cut);
+      pointer-events: none;
+    }
+    .actor:hover .sprite {
+      scale: 1.07;
+    }
+    .walk .sprite {
+      animation: step 0.45s infinite alternate ease-in-out;
+    }
+    @keyframes step {
+      from {
+        translate: 0 -2%;
+        rotate: -3deg;
+      }
+      to {
+        translate: 0 1%;
+        rotate: 3deg;
+      }
+    }
+    .tag,
+    .speech {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      line-height: 1.55;
+    }
+    .tag {
+      top: 102%;
+      background: #442511e6;
+      color: #fff7cf;
+      padding: 0 0.75em;
+      border: 1px solid #edc674;
+      border-radius: 16px;
+      font-size: clamp(12px, 1.2cqw, 18px);
+    }
+    .speech {
+      bottom: 104%;
+      padding: 0.35em 0.85em;
+      border-radius: 14px;
+      background: #fff9e9;
+      box-shadow: 0 3px 10px #54300b33;
+      font-size: clamp(13px, 1.24cqw, 19px);
+      font-weight: 600;
+    }
+    .speech:empty {
+      display: none;
+    }
+    .speech:after {
+      content: "";
+      position: absolute;
+      left: 46%;
+      top: 99%;
+      border: 6px solid transparent;
+      border-top-color: #fff9e9;
+    }
+    footer {
+      justify-content: center;
+      color: #694421;
+    }
+    #news {
+      font-weight: 600;
+    }
+    #hint {
+      color: #785d42;
+      font-size: 14px;
+    }
+    dialog {
+      position: fixed;
+      margin: auto 1vw auto auto;
+      width: min(425px, 96vw);
+      max-height: 94dvh;
+      background: #fff9e9;
+      color: inherit;
+      border: 1px solid #bf9055;
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 12px 70px #32190055;
+    }
+    dialog::backdrop {
+      background: #2c1b1026;
+    }
+    #close {
+      margin-left: auto;
+    }
+    #members {
+      margin: 16px 0 12px;
+      gap: 6px;
+    }
+    #members button {
+      padding: 5px 10px;
+      font-size: 14px;
+    }
+    #status {
+      color: #865225;
+      font-size: 15px;
+    }
+    #pairs article {
+      padding: 12px 0;
+      border-top: 1px solid #dfcda6;
+    }
+    article span {
+      color: #89512a;
+      font-size: 14px;
+    }
+    article button {
+      margin-left: auto;
+      font-size: 14px;
+      padding: 5px 10px;
+    }
+    progress {
+      accent-color: #b25037;
+      width: 100%;
+      height: 9px;
+    }
+    small {
+      display: block;
+      margin-top: 5px;
+      color: #6a4633;
+    }
+    @media (max-width: 760px) {
+      header {
+        gap: 7px;
+      }
+      header button {
+        padding: 5px 10px;
+        font-size: 14px;
+      }
+      #time {
+        font-size: 14px;
+      }
+      main {
+        width: 100%;
+        border-radius: 0;
+      }
+      #viewport {
+        overflow: auto;
+      }
+      main {
+        min-width: 750px;
+      }
+      footer {
+        font-size: 14px;
+      }
+      dialog {
+        margin: auto;
+      }
+    }
+    #growth {
+      background: #f5e8ca;
+      padding: 14px;
+      border-radius: 14px;
+      margin-bottom: 15px;
+    }
+    #story {
+      line-height: 1.65;
+      margin: 8px 0;
+    }
+    #growth button {
+      font-size: 14px;
+      padding: 5px 10px;
+    }
+    #growth .line {
+      margin-top: 10px;
+    }
+    #points {
+      font-weight: 600;
+    }
+  </style>
+  <header>
+    <h1>西游小筑</h1>
+    <span id="time">第一天 · 清晨</span><button id="pause">暂停</button><button id="speed">1×</button
+    ><button class="primary" id="open">人物关系</button>
+  </header>
+  <div id="viewport">
+    <main>
+      <img id="land" alt="山寺、茶摊、桃花亭与莲池" src="./village.webp" />
+      <div id="shade"></div>
+    </main>
+  </div>
+  <footer><span id="news" aria-live="polite">七人相聚在灵山脚下。</span><span id="hint">点击人物查看关系，邀请同伴一起活动</span></footer>
+  <dialog>
+    <div class="line">
+      <h2>人物关系</h2>
+      <button id="close">关闭</button>
+    </div>
+    <div id="members" class="line"></div>
+    <p id="status"></p>
+    <section id="growth">
+      <strong id="chapter"></strong>
+      <p id="story"></p>
+      <small id="points"></small>
+      <div class="line"><button id="download">下载人物档案</button><button id="sync">同步到 characters</button></div>
+      <small id="syncState">选择 characters 文件夹后，本次打开期间自动更新 arc.md 的经历区。同步时各项次数取较大值。</small>
+    </section>
+    <div id="pairs"></div>
+  </dialog>
+  <script>
+    const art = ["../assets/img/xiyouji/lineup.webp", "../assets/img/xiyouji/rulai.webp", "../assets/img/xiyouji/change.webp"];
+    const $ = (s) => document.querySelector(s);
+    const people = [
+      ["沙悟净", "Zhou", "晾晒行囊", "担水浇花", 17, 76],
+      ["猪八戒", "Chen", "在找点心", "研究桂花糕", 32, 60],
+      ["唐僧", "Yang", "诵读经文", "抄写经卷", 50, 77],
+      ["小白龙", "Hu", "听溪水声", "守着莲池", 70, 81],
+      ["孙悟空", "Shi", "巡视山路", "练习筋斗云", 87, 68],
+      ["如来", "Jianfei", "静坐观山", "听山寺钟声", 51, 47],
+      ["嫦娥", "", "照看玉兔", "采集花瓣", 74, 51],
+    ];
+    const bonds = [
+      [0, 1, "师兄弟", 76, "分担行李", "二师兄，换肩吧！", "我再扛一里地！"],
+      [0, 2, "师徒", 90, "整理经卷", "师父，书箱扎好了。", "辛苦悟净了。"],
+      [0, 3, "渡河搭档", 80, "探查水深", "这边水流急。", "我去找浅滩！"],
+      [0, 4, "师兄弟", 83, "巡山护行", "大师兄，山路可好走？", "有俺老孙开路！"],
+      [0, 5, "问道知己", 62, "静听钟声", "心乱时该怎么办？", "先听这一声钟。"],
+      [0, 6, "园艺伙伴", 57, "浇灌桂树", "这两桶水够吗？", "正好浇到树根。"],
+      [1, 2, "师徒", 79, "备办斋饭", "师父，再添一碗？", "给大家也留一些。"],
+      [1, 3, "觅食搭档", 71, "寻找莲藕", "这莲藕能吃吗？", "先把泥洗掉呀！"],
+      [1, 4, "斗嘴师兄弟", 78, "比试身手", "猴哥，慢一点！", "呆子，跟上来！"],
+      [1, 5, "修行师友", 58, "品茶谈心", "我只尝一小口。", "慢慢品，别着急。"],
+      [1, 6, "夫妻", 96, "共做桂花糕", "娘子，我来揉面！", "夫君，别偷吃糖呀。"],
+      [2, 3, "师徒", 89, "商量行程", "山路远，歇一歇吧。", "师父，我脚力好！"],
+      [2, 4, "师徒", 93, "辨认前路", "悟空，切莫心急。", "师父，我去去就回！"],
+      [2, 5, "佛门师徒", 94, "参禅论道", "弟子尚有一问。", "且坐下慢慢讲。"],
+      [2, 6, "茶友", 66, "煮桂花茶", "好清香的茶。", "新采的桂花呢。"],
+      [3, 4, "探路搭档", 84, "水陆探路", "我去看看水路。", "我从云上瞧瞧！"],
+      [3, 5, "护法师友", 64, "照看莲花", "莲花又开了！", "一池清水有功。"],
+      [3, 6, "闺中好友", 86, "编织花环", "这朵配你的发簪。", "再给玉兔编一个！"],
+      [4, 5, "点化之缘", 72, "切磋悟道", "还要比翻筋斗吗？", "这回比比耐心。"],
+      [4, 6, "天宫故交", 69, "寻访玉兔", "玉兔躲桃树后啦！", "多谢大圣！"],
+      [5, 6, "仙界旧友", 73, "共赏明月", "月色映得莲池亮。", "我来添一盏灯。"],
+    ].map(([a, b, title, base, task, line, reply]) => ({ a, b, title, base, task, line, reply, key: a + "-" + b }));
+    const saveKey = "xiyouji.village.1";
+    let record = {};
+    try {
+      record = JSON.parse(localStorage.getItem(saveKey)) || {};
+    } catch {}
+    for (const pair of bonds) pair.count = Number.isSafeInteger(record[pair.key]) ? Math.max(0, record[pair.key]) : 0;
+    const score = (p) => Math.min(100, p.base + Math.floor(10 * Math.log10(1 + p.count)));
+    const edges = [0, 412, 881, 1300, 1708, 2172];
+    function border(i) {
+      const out = [];
+      for (let y = 0; y < 724; y += 40) {
+        let x = edges[i];
+        if (i === 2) x = { 120: 880, 280: 883 }[y] || x;
+        if (i === 4) x = { 240: 1710, 400: 1706, 440: 1705, 480: 1711, 520: 1711 }[y] || x;
+        for (const h of [y, Math.min(724, y + 40)]) out.push((x * 100) / 2172 + "% " + (h * 100) / 724 + "%");
+      }
+      return out;
+    }
+    const outlines = [
+      "29 100,8 98,10 94,3 84,8 81,8 76,13 76,15 70,25 54,26 48,28 39,32 38,35 40,36 46,44 44,38 39,34 38,32 33,33 30,30 24,32 16,38 10,45 6,54 6,62 10,68 18,68 28,66 32,67 34,65 38,62 39,59 42,57 44,68 49,76 64,85 73,87 77,90 76,91 82,95 84,93 91,88 94,91 98,82 100",
+      "36 98,30 93,31 90,27 88,30 81,26 77,28 69,25 72,24 79,25 83,20 81,18 75,20 70,29 64,30 61,21 55,19 49,23 43,31 39,30 27,35 18,40 11,40 5,43 1,49 2,52 6,56 1,61 2,63 7,62 12,66 17,70 20,75 24,73 29,76 38,71 41,69 32,68 44,65 48,56 48,61 52,63 61,69 66,75 66,76 70,67 74,65 80,71 88,65 92,64 95,59 96,57 99,48 99,47 96,44 99",
+    ];
+    function polygon(points) {
+      return (
+        "polygon(" +
+        points
+          .split(",")
+          .map((p) => p.split(" ").join("% ") + "%")
+          .join(",") +
+        ")"
+      );
+    }
+    let chosen = 1,
+      elapsed = 0,
+      speed = 1,
+      paused = false,
+      active = null,
+      nextEvent = 2;
+    const dialog = $("dialog");
+    const actors = people.map(([name, alias, morning, evening, x, y], i) => {
+      const el = document.createElement("button");
+      el.className = "actor";
+      el.setAttribute("aria-label", name);
+      const width = i < 5 ? edges[i + 1] - edges[i] + 10 : 1254;
+      el.style.setProperty("--ratio", i < 5 ? width / 724 : 1);
+      el.style.setProperty("--left", i < 5 ? ((5 - edges[i]) * 100) / width + "%" : "0%");
+      el.style.setProperty(
+        "--cut",
+        i < 5
+          ? "polygon(" +
+              border(i)
+                .concat(border(i + 1).reverse())
+                .join(",") +
+              ")"
+          : polygon(outlines[i - 5])
+      );
+      el.innerHTML = '<span class="sprite"><img draggable="false" alt=""></span><span class="tag">' + name + '</span><span class="speech"></span>';
+      el.querySelector("img").src = art[Math.max(0, i - 4)];
+      el.onclick = () => openPerson(i);
+      $("main").append(el);
+      return { name, alias, morning, evening, x, y, tx: x, ty: y, el, bubble: el.querySelector(".speech"), wander: 6 + i * 2 };
+    });
+
+    const stories = [
+      [
+        "Zhou-ShaWujing",
+        "扁担的另一头",
+        "行囊少了一件，悟净总觉得是自己没看好。他宁可连夜走两趟，也怕一句“搭把手”叫师父失望。",
+        "有一天，扁担裂了一道缝。是继续自己修，还是把队伍叫停？",
+        ["分担", [1, 2, 4], "学着开口", "领队管行装", "他把绳结教给同伴，终于肯在换肩时坐下来喝口水。", "咱俩一人一头。", "教人打绳结"],
+        ["照料", [3, 5, 6], "听见水声", "溪畔守望人", "他把渡口水位刻在石上，村里最小的孩子也看得懂。", "浅滩留给孩子走。", "查看水位"],
+        "他把扁担搁在渡口当尺，轮流值守的名字刻满了背面。",
+        "今天谁和我换班？",
+      ],
+      [
+        "Chen-Bajie",
+        "留给明天的半块糕",
+        "八戒怕挨饿，也怕大家只记得他贪吃。每次分完干粮，他都悄悄摸一摸袖袋。",
+        "桂花糕只剩最后一块，明早还有一段无人烟的山路。谁来管这块糕？",
+        [
+          "持家",
+          [2, 3, 6],
+          "试着留一份",
+          "山居掌勺人",
+          "八戒和妻子嫦娥把厨房开成了小饭堂。灶边总留着一份热饭给晚归的人。",
+          "锅里还温着一份！",
+          "清点粮袋",
+        ],
+        ["担当", [0, 4, 5], "主动接担", "山路后卫", "他接下最晚一班夜岗，袖袋里装的是给掉队同伴的口粮。", "这回我来殿后。", "巡看山道"],
+        "他把糕分成七份，自己背起蒸笼。下一个歇脚处，谁都能吃上热的。",
+        "歇脚时我来开火！",
+      ],
+      [
+        "Yang-TangSanzang",
+        "经书以外的一页",
+        "唐僧把每天的路程写得满满当当。走得越慢，越担心辜负了大家的信任。",
+        "山雨将至，经书上写的渡口已经冲毁。徒弟们各有办法，谁先开口？",
+        ["倾听", [1, 3, 4], "放慢脚步", "同行的师父", "唐僧在行程簿上空出一页，每日出发前先问最累的那个人。", "你先说，我听着。", "听同伴说心事"],
+        ["决断", [0, 5, 6], "重新择路", "山中的引路人", "唐僧亲自试过新路才带大家动身，也愿意在错了时第一个回头。", "这条路我先试。", "校对路线"],
+        "他把众人的提议画成一张新图，在署名处写下了七个人的名字。",
+        "地图上少不了你。",
+      ],
+      [
+        "Hu-LittleWhiteDragon",
+        "水底也有路",
+        "小白龙认得每一道暗流，岸上的人却常常只问她能驮多重。她开始把河道画在袖口。",
+        "洪水改了河道。她愿不愿意站到众人面前，让大家照着袖口的图走？",
+        ["探路", [0, 2, 4], "亮出水图", "四水向导", "她带队沿旧水道穿过雾谷，第一次有人把问路的信直接交给她。", "跟我走，水浅了。", "描画河道"],
+        ["滋养", [1, 5, 6], "试引清泉", "莲池守护者", "她从山泉引来一线活水，让干涸的池塘重新长出莲叶。", "看，新叶冒头了！", "疏通泉眼"],
+        "她沿途种下白莲。莲花既标出安全水路，也给鱼虾留下了家。",
+        "认准白莲就好。",
+      ],
+      [
+        "Shi-Wukong",
+        "等一等再挥棒",
+        "悟空最怕来迟一步。每听到一声惊呼，他的棒子就比问话更快。",
+        "林中传来求救声，远处却有个熟悉的影子。如何在救人前先看清局面？",
+        ["协作", [0, 1, 3], "学会回头", "并肩先锋", "悟空第一次把前路让给更熟悉水道的伙伴，自己留在最后护住全队。", "你带路，我断后！", "练习接应"],
+        ["明辨", [2, 5, 6], "收棒细看", "火眼观心", "他认出林中求救的是一只迷路的小妖，收起棒子，蹲下问它家在哪儿。", "先听它说完。", "观察林中足迹"],
+        "他打了个手势让同伴守住出口，自己空着双手走向那片树影。",
+        "看我手势再动。",
+      ],
+      [
+        "Jianfei-Rulai",
+        "莲座旁的一张凳子",
+        "如来惯于在众人问完以前就知道答案。近来，来莲座前的人越来越少了。",
+        "一个孩子问他，若每条路都有人指明，走错一次的机会还属于自己吗？",
+        [
+          "点拨",
+          [1, 2, 4],
+          "把答案收起",
+          "提问的导师",
+          "他把讲经的头一句换成了“你打算怎么做”，直到听完才开口。",
+          "你想先试哪一步？",
+          "整理众人的问题",
+        ],
+        [
+          "陪伴",
+          [0, 3, 6],
+          "走下莲座",
+          "村里的老友",
+          "他在莲池边添了一张凳子，坐下来陪人等花开，有时整晚一句话也不说。",
+          "我陪你坐会儿。",
+          "照料池边小凳",
+        ],
+        "莲座边的小凳如今朝向山路。谁来讲故事，谁就坐上去。",
+        "今天换你讲吧。",
+      ],
+      [
+        "ChangE",
+        "月亮也有自己的时辰",
+        "嫦娥常在丈夫八戒回家前点亮灯。她还藏着一张画了一半的月相图，许久没有续笔。",
+        "中秋将至，村里邀她操办夜宴，偏偏那晚最适合记录一次月食。她想怎样度过这一夜？",
+        [
+          "团聚",
+          [0, 1, 2],
+          "分出一双手",
+          "月下宴主",
+          "她请八戒掌灶、悟净布桌，自己在开席前教孩子们找到了月亮的缺口。",
+          "大家一起来摆桌！",
+          "准备月下小宴",
+        ],
+        ["求知", [3, 4, 5], "重拾画笔", "月相记录者", "她在山亭完成第一册月相图，扉页夹着八戒送上山的一枝桂花。", "今晚去亭里观月。", "绘制月相图"],
+        "她把宴桌搬到山亭。每人画下一笔，七种笔迹合成了一轮月亮。",
+        "一起画今晚的月！",
+      ],
+    ];
+    const paths = stories.map(([folder, title, start, question, first, second, balance, voice]) => {
+      function unpack([name, partners, turn, end, result, line, idle]) {
+        return { name, partners, turn, end, result, line, idle };
+      }
+      return { folder, title, start, question, tracks: [unpack(first), unpack(second)], balance, voice };
+    });
+    const partner = (p, i) => (p.a === i ? p.b : p.a);
+    const connections = (i) => bonds.filter((p) => p.a === i || p.b === i);
+    function growth(i) {
+      const story = paths[i];
+      const tracks = story.tracks.map((t) => {
+        const points = connections(i)
+          .filter((p) => t.partners.includes(partner(p, i)))
+          .reduce((sum, p) => sum + p.count, 0);
+        return { ...t, points };
+      });
+      const total = tracks[0].points + tracks[1].points;
+      const delta = tracks[0].points - tracks[1].points;
+      const lead = tracks[delta >= 0 ? 0 : 1];
+      const stage = total < 3 ? 0 : total < 9 ? 1 : 2;
+      const mixed = Math.abs(delta) <= 1;
+      const phase = stage === 0 ? "初到山居" : stage === 1 ? (mixed ? "两种尝试" : lead.turn) : mixed ? "融会贯通" : lead.end;
+      const text = [story.start, story.question, mixed ? story.balance : lead.result][stage];
+      const line = mixed ? story.voice : lead.line;
+      return { story, tracks, total, stage, phase, text, line, idle: mixed ? "整理旅途心得" : lead.idle };
+    }
+    function chooseEncounter() {
+      const states = paths.map((_, i) => growth(i));
+      const least = Math.min(...bonds.map((p) => p.count));
+      const candidates = bonds.filter((p) => p.count <= least + 1);
+      function preference(i, j) {
+        const state = states[i];
+        if (!state.stage) return 0;
+        const track = state.tracks.find((t) => t.partners.includes(j));
+        return track.points > state.total / 2 ? state.stage : 0;
+      }
+      const weights = candidates.map((p) => (1 + preference(p.a, p.b) + preference(p.b, p.a)) / (1 + 3 * (p.count - least)));
+      let roll = Math.random() * weights.reduce((a, b) => a + b, 0);
+      return candidates.find((p, i) => (roll -= weights[i]) < 0) || candidates[0];
+    }
+    function chapter(i) {
+      const g = growth(i),
+        s = g.story;
+      const lines = ["# " + people[i][0] + " · " + s.title, "", s.start, "", "## 转折", "", s.question, ""];
+      for (const t of g.tracks) {
+        lines.push("## " + t.name + " · " + t.turn + " → " + t.end, "", t.result, "", "> " + t.line, "", "日常行动为" + t.idle + "。", "");
+        for (const j of t.partners) {
+          const p = connections(i).find((p) => partner(p, i) === j);
+          lines.push("- 与" + people[j][0] + "（" + p.title + "）一起" + p.task + "。");
+        }
+        lines.push("");
+      }
+      lines.push(
+        "## 两条路相遇",
+        "",
+        s.balance,
+        "",
+        "> " + s.voice,
+        "",
+        "每完成一次相伴，对应方向积一分。第 3 次进入转折，第 9 次形成新的日常。两边相差至多一分时走融合路线。以后的经历仍能改变方向。",
+        ""
+      );
+      return lines.join("\n");
+    }
+    const divider = "<!-- xiyouji-progress-v1 -->";
+    function report(i) {
+      const g = growth(i);
+      const lines = [
+        divider,
+        "",
+        "## 当前经历 · " + g.phase,
+        "",
+        g.text,
+        "",
+        g.tracks.map((t) => t.name + " " + t.points).join(" · ") + "　共 " + g.total + " 次",
+        "",
+      ];
+      for (const p of connections(i)) {
+        const j = partner(p, i);
+        lines.push("- " + people[j][0] + " · " + p.task + " × " + p.count + " · " + g.tracks.find((t) => t.partners.includes(j)).name);
+      }
+      return lines.join("\n") + "\n";
+    }
+    function displayGrowth() {
+      const g = growth(chosen);
+      $("#chapter").textContent = g.story.title + " · " + g.phase;
+      $("#story").textContent = g.text;
+      $("#points").textContent =
+        g.tracks.map((t) => t.name + " " + t.points).join("　") +
+        (g.stage < 2 ? "　再相伴 " + ((g.stage ? 9 : 3) - g.total) + " 次进入下一阶段" : "　方向随经历变化");
+    }
+    function downloadStory() {
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob([chapter(chosen) + report(chosen)], { type: "text/markdown" }));
+      link.download = paths[chosen].folder + ".md";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    }
+    let synced = null,
+      writing = Promise.resolve();
+    function syncStories(ids) {
+      if (!synced) return;
+      const targets = synced;
+      writing = writing
+        .then(async () => {
+          if (targets !== synced) return;
+          for (const i of ids) {
+            const target = targets[i];
+            const old = await (await target.handle.getFile()).text();
+            if (old !== target.previous) throw Error("档案已被其他窗口修改");
+            const contents = old.split(divider)[0] + report(i);
+            if (contents === old) continue;
+            const stream = await target.handle.createWritable();
+            await stream.write(contents);
+            await stream.close();
+            target.previous = contents;
+          }
+          $("#syncState").textContent = "已同步到七位角色的 Markdown 档案";
+        })
+        .catch(() => {
+          synced = null;
+          $("#syncState").textContent = "同步已停止，请检查权限或档案改动。可下载当前档案。";
+        });
+    }
+    async function connectStories() {
+      if (!window.showDirectoryPicker) {
+        $("#syncState").textContent = "此浏览器不支持写入目录，请使用下载功能。";
+        return;
+      }
+      const button = $("#sync");
+      button.disabled = true;
+      try {
+        const dir = await window.showDirectoryPicker({ mode: "readwrite" });
+        await writing;
+        const targets = [],
+          counts = new Map();
+        for (const [i, s] of paths.entries()) {
+          const child = await dir.getDirectoryHandle(s.folder);
+          const handle = await child.getFileHandle("arc.md");
+          const previous = await (await handle.getFile()).text();
+          if (previous.split(divider).length !== 2 || !previous.startsWith("# " + people[i][0])) throw Error();
+          const progress = previous.split(divider)[1];
+          for (const p of connections(i)) {
+            const prefix = "- " + people[partner(p, i)][0] + " · " + p.task + " × ";
+            const row = progress.split("\n").find((line) => line.startsWith(prefix));
+            const count = Number(row?.slice(prefix.length).split(" ")[0]);
+            if (!Number.isSafeInteger(count) || count < 0) throw Error();
+            counts.set(p, Math.max(counts.get(p) || 0, count));
+          }
+          targets.push({ handle, previous });
+        }
+        for (const [p, count] of counts) {
+          p.count = Math.max(p.count, count);
+          record[p.key] = p.count;
+        }
+        try {
+          localStorage.setItem(saveKey, JSON.stringify(record));
+        } catch {}
+        showBonds();
+        synced = targets;
+        syncStories(paths.map((_, i) => i));
+      } catch (error) {
+        if (error.name !== "AbortError") $("#syncState").textContent = "请选择含七份 arc.md 的 characters 文件夹，确认可写。";
+      } finally {
+        button.disabled = false;
+      }
+    }
+    $("#download").onclick = downloadStory;
+    $("#sync").onclick = connectStories;
+
+    const slots = [
+      [11, 51],
+      [30, 51],
+      [50, 48],
+      [69, 51],
+      [88, 52],
+      [11, 80],
+      [30, 79],
+      [49, 81],
+      [68, 79],
+      [87, 80],
+    ];
+    const occupied = [5, 1, 7, 8, 9, 2, 3];
+    function move(i, slot) {
+      occupied[i] = slot;
+      const a = actors[i];
+      [a.tx, a.ty] = slots[slot];
+    }
+    function exchange(i, slot) {
+      const other = occupied.indexOf(slot);
+      if (other >= 0) move(other, occupied[i]);
+      move(i, slot);
+    }
+    function involved(i) {
+      return active && (active.a === i || active.b === i);
+    }
+    function say(i, text) {
+      actors[i].bubble.textContent = text;
+    }
+    function begin(pair) {
+      if (active) return;
+      active = pair;
+      pair.started = null;
+      const left = occupied[pair.a] % 5 === 4 ? occupied[pair.a] - 1 : occupied[pair.a];
+      exchange(pair.a, left);
+      exchange(pair.b, left + 1);
+      $("#news").textContent = actors[pair.a].name + "和" + actors[pair.b].name + "相约" + pair.task;
+      if (dialog.open) showBonds();
+    }
+    function finish() {
+      const p = active;
+      say(p.a, "");
+      say(p.b, "");
+      const before = [p.a, p.b].map((i) => growth(i).phase);
+      p.count++;
+      record[p.key] = p.count;
+      try {
+        localStorage.setItem(saveKey, JSON.stringify(record));
+      } catch {}
+      $("#news").textContent = actors[p.a].name + "和" + actors[p.b].name + "一起" + p.task + " · 亲密度 " + score(p);
+      for (const [k, i] of [p.a, p.b].entries()) {
+        const phase = growth(i).phase;
+        if (before[k] !== phase) $("#news").textContent += " · " + actors[i].name + "「" + phase + "」";
+      }
+      syncStories([p.a, p.b]);
+      active = null;
+      nextEvent = elapsed + 5;
+      if (dialog.open) showBonds();
+    }
+    function walk(a, dt) {
+      const dx = a.tx - a.x,
+        dy = a.ty - a.y;
+      const distance = Math.hypot(dx, dy * 0.5625);
+      const step = distance ? Math.min(1, (dt * 9) / distance) : 0;
+      a.x += dx * step;
+      a.y += dy * step;
+      a.el.style.left = a.x + "%";
+      a.el.style.top = a.y + "%";
+      a.el.style.height = 16 + a.y * 0.075 + "%";
+      a.el.style.zIndex = Math.round(a.y) + (a.bubble.textContent ? 100 : 0);
+      a.el.classList.toggle("walk", distance > 0.05 && !paused);
+      return distance < 0.05;
+    }
+    function tick(dt) {
+      elapsed += dt;
+      const hours = (elapsed / 6 + 8) % 24;
+      const day = 1 + Math.floor((elapsed / 6 + 8) / 24);
+      const hh = Math.floor(hours);
+      $("#time").textContent = "第 " + day + " 天 · " + String(hh).padStart(2, "0") + "∶" + String(Math.floor((hours % 1) * 60)).padStart(2, "0");
+      $("#shade").style.opacity = 0.57 * Math.max(0, Math.min(1, (Math.abs(hours - 12) - 4) / 3));
+      if (!active && elapsed >= nextEvent) {
+        begin(day === 1 && nextEvent === 2 ? bonds[10] : chooseEncounter());
+      }
+      const arrived = actors.map((a, i) => {
+        if (!involved(i) && elapsed >= a.wander) {
+          const free = slots.map((s, k) => k).filter((k) => !occupied.includes(k));
+          move(i, free[Math.floor(Math.random() * free.length)]);
+          a.wander = elapsed + 17 + Math.random() * 18;
+        }
+        return walk(a, dt);
+      });
+      if (active && arrived[active.a] && arrived[active.b]) {
+        active.started ??= elapsed;
+        const t = elapsed - active.started;
+        say(active.a, t < 3 ? active.line : "");
+        say(active.b, t >= 3 && t < 6 ? active.reply : "");
+        if (t >= 6) {
+          const state = growth(active.count % 2 ? active.a : active.b);
+          const speaker = active.count % 2 ? active.a : active.b;
+          if (!state.stage || t >= 8.5) finish();
+          else say(speaker, state.line);
+        }
+      }
+      if (dialog.open) updateStatus();
+    }
+    function updateStatus() {
+      const a = actors[chosen];
+      const moving = Math.hypot(a.x - a.tx, a.y - a.ty) > 0.1;
+      const task = involved(chosen)
+        ? moving
+          ? "前去会合"
+          : active.task
+        : moving
+          ? "在村中散步"
+          : a.currentIdle || ((elapsed / 6 + 8) % 24 < 15 ? a.morning : a.evening);
+      $("#status").textContent = a.name + " " + a.alias + " · " + task + "　｜　亲密度 / 100";
+    }
+    function openPerson(i) {
+      chosen = i;
+      showBonds();
+      if (!dialog.open) dialog.showModal();
+    }
+    function showBonds() {
+      displayGrowth();
+      for (const [i, a] of actors.entries()) {
+        const g = growth(i);
+        a.currentIdle = g.stage === 2 ? g.idle : null;
+      }
+      updateStatus();
+      $("#members").replaceChildren();
+      actors.forEach((a, i) => {
+        const btn = document.createElement("button");
+        btn.textContent = a.name;
+        if (i === chosen) btn.className = "primary";
+        btn.onclick = () => openPerson(i);
+        $("#members").append(btn);
+      });
+      $("#pairs").replaceChildren();
+      for (const p of bonds.filter((p) => p.a === chosen || p.b === chosen)) {
+        const other = actors[p.a === chosen ? p.b : p.a];
+        const row = document.createElement("article");
+        row.innerHTML =
+          '<div class="line"><b>' +
+          other.name +
+          "</b><span>" +
+          p.title +
+          " · " +
+          score(p) +
+          '</span><button></button></div><progress max="100" value="' +
+          score(p) +
+          '"></progress><small>' +
+          p.task +
+          " · 已相伴 " +
+          p.count +
+          " 次</small>";
+        const button = row.querySelector("button");
+        const track = paths[chosen].tracks.find((t) => t.partners.includes(partner(p, chosen)));
+        row.querySelector("small").textContent += " · " + track.name + " +1";
+        button.textContent = p === active ? "相伴中" : "邀约";
+        button.disabled = p === active;
+        button.onclick = () => {
+          if (active) {
+            say(active.a, "");
+            say(active.b, "");
+            active = null;
+          }
+          paused = false;
+          $("#pause").textContent = "暂停";
+          dialog.close();
+          begin(p);
+          $("#viewport").scrollLeft = Math.max(0, (actors[p.a].tx / 100) * $("main").clientWidth - innerWidth / 2);
+        };
+        $("#pairs").append(row);
+      }
+    }
+    $("#close").onclick = () => dialog.close();
+    $("#open").onclick = () => openPerson(chosen);
+    $("#pause").onclick = () => {
+      paused = !paused;
+      $("#pause").textContent = paused ? "继续" : "暂停";
+      actors.forEach((a) => walk(a, 0));
+    };
+    $("#speed").onclick = () => {
+      speed = speed === 1 ? 2 : speed === 2 ? 4 : 1;
+      $("#speed").textContent = speed + "×";
+    };
+    let last = performance.now();
+    function frame(now) {
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      if (!paused) tick(dt * speed);
+      requestAnimationFrame(frame);
+    }
+    tick(0);
+    requestAnimationFrame(frame);
+  </script>
+</html>

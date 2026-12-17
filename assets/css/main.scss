@@ -33,3 +33,20 @@
 @use "tabs";
 @use "teachings";
 @use "typograms";
+
+.post a.play-game {
+  display: inline-block;
+  margin: 0 0.75rem 0.5rem 0;
+  padding: 0.7rem 1rem;
+  border-radius: 8px;
+  background: var(--global-theme-color);
+  color: var(--global-bg-color);
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+    color: var(--global-bg-color);
+  }
+}

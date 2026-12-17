@@ -140,6 +140,12 @@ pagination:
         {% endif %}
       </h3>
       <p>{{ post.description }}</p>
+      {% if post.game_url %}
+        <p>
+          <a class="play-game" href="{{ post.game_url | relative_url }}">Play Xiyouji <span lang="zh">西游小筑</span></a>
+          <a href="{{ post.url | relative_url }}">View character designs</a>
+        </p>
+      {% endif %}
       <p class="post-meta">
         {{ read_time }} min read &nbsp; &middot; &nbsp;
         {{ post.date | date: '%B %d, %Y' }}

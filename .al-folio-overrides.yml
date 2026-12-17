@@ -1,0 +1,10 @@
+---
+version: 1
+overrides:
+  assets/css/main.scss:
+    owner: al_folio_core
+    gem_version: 1.0.11
+    upstream_path: assets/css/main.scss
+    upstream_sha256: 437c6c911c596391413e435dc0ea7095e682e85c572c1fd3fff69f9597455b3e
+    local_sha256: d1d528955ad0e6beef42b5595174ad3bbf6a01b8eb91fdf4f8227c24280317c7
+    acknowledged_at: "2026-12-17"

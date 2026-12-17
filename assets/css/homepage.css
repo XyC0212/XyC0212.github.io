@@ -1,7 +1,6 @@
 .research-home {
   --home-ink: #14242d;
   --home-muted: #40535c;
-  --home-accent: #116174;
   --home-on-accent: #fff;
   --home-line: #ccdce1;
   --home-panel: #f9fbfc;
@@ -16,7 +15,6 @@
 [data-theme="dark"] .research-home {
   --home-ink: #eef6f8;
   --home-muted: #bbccd3;
-  --home-accent: #94d9e7;
   --home-on-accent: #14242d;
   --home-line: #3c525e;
   --home-panel: #202a30;
@@ -26,11 +24,11 @@
 }
 
 .research-home a {
-  color: var(--home-accent);
+  color: var(--global-theme-color);
 }
 
 .research-home a:focus-visible {
-  outline: 2px solid var(--home-accent);
+  outline: 2px solid var(--global-theme-color);
   outline-offset: 3px;
 }
 
@@ -113,8 +111,8 @@
 }
 
 .home-links .home-email {
-  background: var(--home-accent);
-  border-color: var(--home-accent);
+  background: var(--global-theme-color);
+  border-color: var(--global-theme-color);
   color: var(--home-on-accent);
 }
 
@@ -264,8 +262,8 @@
 }
 
 .home-work .bibliography li .links .btn:hover {
-  border-color: var(--home-accent);
-  color: var(--home-accent);
+  border-color: var(--global-theme-color);
+  color: var(--global-theme-color);
 }
 
 .home-work .bibliography li .bibtex pre {
@@ -291,13 +289,13 @@
 
 .home-bio a,
 .research-home .home-updates .news a {
-  color: var(--home-accent);
+  color: var(--global-theme-color);
   text-decoration: underline;
   text-underline-offset: 0.14em;
 }
 
 .home-updates {
-  border-top: 2px solid var(--home-accent);
+  border-top: 2px solid var(--global-theme-color);
   background: var(--home-panel);
   border-radius: 0 0 12px 12px;
   padding: 1rem clamp(0.85rem, 2vw, 1.25rem);

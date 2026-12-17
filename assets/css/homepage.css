@@ -183,7 +183,7 @@
 
 .home-work .bibliography > li > .row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 9.75rem);
+  grid-template-columns: minmax(0, 1fr) clamp(9rem, 22vw, 12rem);
   align-items: start;
   gap: 0.8rem 1.4rem;
   margin: 0;
@@ -224,12 +224,13 @@
   margin: 0.55rem 0 0;
 }
 
-.home-work .bibliography li .preview {
+.home-work .publications .bibliography li img.preview {
   display: block;
-  width: 100%;
   height: auto;
-  max-height: 5.5rem;
-  object-fit: contain;
+  max-height: 8.5rem;
+  width: auto;
+  max-width: 100%;
+  margin-left: auto;
   background: white;
   box-shadow: none;
   border: 1px solid var(--home-line);
@@ -372,7 +373,7 @@
   }
 
   .home-work .bibliography li .abbr figure {
-    width: 5rem;
+    width: 55%;
     margin: 0;
   }
 }
